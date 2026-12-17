@@ -1,0 +1,8 @@
+{
+  "name": "messgap-pool",
+  "version": "1.0.0",
+  "description": "MessGap Pool: shared hostel group-ordering rooms (no dependencies)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

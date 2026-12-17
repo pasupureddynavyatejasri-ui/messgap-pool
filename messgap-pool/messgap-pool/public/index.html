@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MessGap Pool</title>
+<meta name="claude:search" content="MessGap Pool is a group food ordering prototype for hostel students. A host creates a room, friends join with a code, everyone picks items, and one pooled order splits delivery and platform fees. Each bill shows what the student saves versus ordering alone. Also known as hostel group order, split delivery app.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F6FB;--card:#fff;--ink:#16213E;--mute:#5B6785;--line:#DDE3F0;--brand:#FC8019;--good:#0B7A55;--goodbg:#E3F6EE;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0E1326;--card:#171E37;--ink:#EEF1FA;--mute:#9BA6C6;--line:#2A3354;--good:#3DD598;--goodbg:#12332B}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0E1326;--card:#171E37;--ink:#EEF1FA;--mute:#9BA6C6;--line:#2A3354;--good:#3DD598;--goodbg:#12332B}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+h1,h2,h3,.brand,.code,.stamp{font-family:'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(34px,7vw,56px);line-height:1.05;font-weight:800;margin:28px 0 12px}
+h2{font-size:20px;margin-bottom:10px}h3{font-size:18px}
+.wrap{max-width:1080px;margin:0 auto;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:20px}
+.mute{color:var(--mute)}small{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.two{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:20px}
+.grid{display:grid;gap:16px;grid-template-columns:1fr;margin-top:16px}
+@media(min-width:860px){.grid{grid-template-columns:1fr 360px}}
+.stack{display:grid;gap:16px;align-content:start}
+label{display:block;font-weight:600;margin-bottom:12px}
+input{display:block;width:100%;margin-top:4px;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 16px;background:var(--brand);color:#16213E;cursor:pointer}
+.btn.alt{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.full{width:100%;margin-top:10px}.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.err{color:#C0392B;min-height:1.5em;margin:12px 0 0}
+.menu{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.item{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.st{display:flex;align-items:center;gap:8px}.st span{min-width:16px;text-align:center;font-weight:600}
+.q{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}
+.q:disabled{opacity:.35;cursor:not-allowed}
+.code{font-weight:800;font-size:22px;letter-spacing:.2em;border:2px dashed var(--brand);border-radius:10px;padding:2px 12px}
+.stamp{font-weight:800;font-size:20px;color:var(--good);background:var(--goodbg);border:2px dashed var(--good);border-radius:12px;padding:10px 14px;margin-top:10px}
+ul{list-style:none;margin:0;padding:0}
+.mem{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.mem:last-child{border:0}
+.av{width:34px;height:34px;border-radius:50%;background:var(--brand);color:#16213E;display:grid;place-items:center;font-weight:700}
+.grow{flex:1}.chip{font-size:13px;padding:2px 10px;border-radius:99px;border:1px solid var(--line)}.chip.ok{color:var(--good);border-color:var(--good)}
+.x{border:0;background:none;color:var(--mute);cursor:pointer;font-size:16px}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.opt.on{border-color:var(--brand)}.opt:disabled{cursor:default}
+.row{display:flex;justify-content:space-between;gap:10px;padding:3px 0}.row.tot{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-weight:700}
+.bills{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:16px}
+.bill.me{border:2px solid var(--brand)}
+.fine{font-size:13px;color:var(--mute);margin-top:18px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tab{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;cursor:pointer}.tab.on{background:var(--brand);border-color:var(--brand);color:#16213E;font-weight:600}.rl{margin:8px 0 2px;font-weight:600}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style></head>
+<body><div id="app"></div><div id="toast" role="status"></div>
+<script>
+const FEES={del:40,plat:7,drop:8,rest:15};
+const RESTS=[{id:'bb',n:'Biryani Bhavan',e:'🍛'},{id:'rj',n:'Roll Junction',e:'🌯'},{id:'dc',n:'Dosa & Wok',e:'🥞'},{id:'cs',n:'Chai & Snacks',e:'☕'}];
+const MENU=[
+{id:'vb',n:'Veg biryani',p:140,e:'🍛'},{id:'cb',n:'Chicken biryani',p:180,e:'🍗'},{id:'pr',n:'Paneer roll',p:90,e:'🌯'},
+{id:'er',n:'Egg roll',p:70,e:'🥚'},{id:'md',n:'Masala dosa',p:100,e:'🥞'},{id:'fr',n:'Veg fried rice',p:120,e:'🍚'},
+{id:'cp',n:'Chilli paneer',p:160,e:'🌶️'},{id:'ff',n:'French fries',p:80,e:'🍟'},{id:'bg',n:'Veg burger',p:95,e:'🍔'},
+{id:'co',n:'Cold coffee',p:70,e:'🧋'},{id:'ch',n:'Masala chai',p:30,e:'☕'},{id:'bw',n:'Brownie',p:60,e:'🍫'}];
+const RM={vb:'bb',cb:'bb',cp:'bb',pr:'rj',er:'rj',bg:'rj',md:'dc',fr:'dc',co:'dc',ff:'cs',ch:'cs',bw:'cs'};MENU.forEach(i=>i.r=RM[i.id]);
+const $=s=>document.querySelector(s),R=n=>'₹'+n;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let me=null,tab='bb',room=null,ver=0,busy=false;
+try{me=JSON.parse(sessionStorage.getItem('mgp_me')||'null')}catch(e){}
+const setMe=v=>{me=v;room=null;ver=0;try{sessionStorage.setItem('mgp_me',JSON.stringify(v))}catch(e){}};
+async function api(p,b){try{const r=await fetch('/api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json();return r.ok?j:{error:j.error||'Something went wrong.'}}catch(e){return{error:'Cannot reach the server. Check your connection.'}}}
+async function pull(){if(!me||busy)return;try{const r=await fetch('/api/room?code='+me.code+'&v='+ver,{cache:'no-store'});if(r.status===404){toast('This room no longer exists.');setMe(null);return render()}const j=await r.json();if(j.room){room=j.room;ver=j.v;if(!room.members[me.name]){toast('You were removed from this room.');setMe(null)}render()}}catch(e){}}
+async function mutate(type,d={}){busy=true;const j=await api('action',{code:me.code,name:me.name,token:me.token,type,...d});busy=false;if(j.error)toast(j.error);ver=0;await pull()}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+const lines=m=>Object.entries(m.items).map(([id,q])=>({it:MENU.find(x=>x.id===id),q}));
+const food=m=>lines(m).reduce((s,l)=>s+l.q*l.it.p,0);
+const rcount=m=>new Set(lines(m).map(l=>l.it.r)).size||1;
+const grp=m=>RESTS.map(x=>{const L=lines(m).filter(l=>l.it.r===x.id);return L.length?`<div class="rl">${x.e} ${x.n}</div>`+L.map(l=>`<div class="row"><span>${l.q}× ${l.it.n}</span><span>${R(l.q*l.it.p)}</span></div>`).join(''):''}).join('');
+function split(total,w,cap){let out=w.map(()=>0),free=w.map((_,i)=>i),left=total;
+ for(let t=0;t<6;t++){const sw=free.reduce((s,i)=>s+w[i],0)||1,L=left,hit=free.filter(i=>L*w[i]/sw>cap[i]);if(!hit.length)break;hit.forEach(i=>{out[i]=cap[i];left-=cap[i]});free=free.filter(i=>!hit.includes(i))}
+ const sw=free.reduce((s,i)=>s+w[i],0)||1,raw=free.map(i=>left*w[i]/sw),fl=raw.map(Math.floor);let rem=left-fl.reduce((a,b)=>a+b,0);
+ raw.map((x,j)=>[x-fl[j],j]).sort((a,b)=>b[0]-a[0]).slice(0,Math.max(0,rem)).forEach(([,j])=>fl[j]++);
+ free.forEach((i,j)=>out[i]=fl[j]);return out}
+function calc(room){
+ const names=Object.keys(room.members).filter(n=>Object.keys(room.members[n].items).length),k=names.length||1;
+ const rs=names.map(n=>rcount(room.members[n])),nR=new Set(names.flatMap(n=>lines(room.members[n]).map(l=>l.it.r))).size||1;
+ const delivery=FEES.del+FEES.rest*(nR-1)+(room.pickup==='room'?FEES.drop*(k-1):0),platform=FEES.plat;
+ const w=names.map(n=>food(room.members[n])),ad=rs.map(x=>FEES.del+FEES.rest*(x-1));
+ const d=split(delivery,w,ad),p=split(platform,w,w.map(()=>FEES.plat));
+ const rows=names.map((n,i)=>{const f=w[i],pay=f+d[i]+p[i],alone=f+ad[i]+FEES.plat;
+  return{name:n,food:f,del:d[i],plat:p[i],pay,alone,saved:alone-pay,pct:Math.round((alone-pay)*100/alone)}});
+ const sum=k=>rows.reduce((s,r)=>s+r[k],0);
+ return{rows,nR,delivery,platform,foodT:sum('food'),pay:sum('pay'),alone:sum('alone'),saved:sum('alone')-sum('pay')};
+}
+const val=s=>($(s).value||'').trim();
+const err=t=>{$('#err').textContent=t};
+const code=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
+const badName=n=>!n||/__proto__/.test(n);
+const act={
+ async create(){const n=val('#cn');if(badName(n))return err('Enter your name to start a room.');const j=await api('create',{name:n});if(j.error)return err(j.error);setMe(j);await pull()},
+ async join(){const n=val('#jn'),c=val('#jc').toUpperCase();if(badName(n))return err('Enter your name to join.');if(!c)return err('Enter the room code from your host.');const j=await api('join',{name:n,code:c,token:''});if(j.error)return err(j.error);setMe(j);await pull()},
+ async quick(){const j=await api('quick',{});if(j.error)return err(j.error);setMe(j);await pull()},
+ add(d){mutate('add',{id:d.id})},sub(d){mutate('sub',{id:d.id})},confirm(){mutate('confirm')},edit(){mutate('edit')},
+ pickup(d){mutate('pickup',{v:d.v})},kick(d){mutate('kick',{n:d.n})},
+ async demo(){await mutate('demo');toast('Added 3 demo friends')},
+ place(){mutate('place')},
+ copy(){const c=me.code;try{navigator.clipboard.writeText(c).then(()=>toast('Code '+c+' copied'),()=>toast('Share code '+c))}catch(e){toast('Share code '+c)}},
+ tab(d){tab=d.id;render()},
+ leave(){setMe(null);render()}
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&!t.disabled)act[t.dataset.a]?.(t.dataset)});
+const home=()=>`<div class="wrap"><div class="top"><span class="brand">🛵 MessGap Pool</span></div>
+<h1>Order together.<br>Pay less each.</h1>
+<p class="mute" style="max-width:52ch">Open a room, share the code, and let your hostel split one delivery instead of paying for it five times.</p>
+<p><b>Ordering alone costs ${R(FEES.del+FEES.plat)} in fees. A pool of 4 at the gate costs about ${R(Math.round((FEES.del+FEES.plat)/4))} each.</b></p>
+<div class="two"><div class="card"><h2>Start a room</h2><label>Your name<input id="cn" maxlength="20" autocomplete="off"></label><button class="btn" data-a="create">Create room</button></div>
+<div class="card"><h2>Join a room</h2><label>Your name<input id="jn" maxlength="20" autocomplete="off"></label><label>Room code<input id="jc" maxlength="5" autocomplete="off" style="text-transform:uppercase"></label><button class="btn" data-a="join">Join room</button></div></div>
+<p><button class="btn alt" data-a="quick">Try a ready-made demo room</button></p><p id="err" class="err" role="alert"></p>
+<p class="fine">Share your room code with friends on any phone. The demo room starts with three friends already ready, so you can try the whole flow alone.</p></div>`;
+const foot=`<p class="fine">Assumptions: delivery ${R(FEES.del)} plus ${R(FEES.rest)} per extra restaurant, and a ${R(FEES.plat)} platform fee per order; doorstep delivery adds ${R(FEES.drop)} per extra room drop. Pool fees are split in proportion to each person’s food amount, and nobody pays more than they would alone. Savings compare each person ordering alone with the same items.</p>`;
+function roomView(room,c){
+ const mine=room.members[me.name],isC=room.creator===me.name,names=Object.keys(room.members);
+ const menu=MENU.filter(i=>i.r===tab).map(i=>{const q=mine.items[i.id]||0;return `<div class="item"><div>${i.e} <b>${i.n}</b><div class="mute">${R(i.p)}</div></div><div class="st"><button class="q" data-a="sub" data-id="${i.id}" aria-label="Remove one ${i.n}" ${mine.ok||!q?'disabled':''}>−</button><span>${q}</span><button class="q" data-a="add" data-id="${i.id}" aria-label="Add one ${i.n}" ${mine.ok?'disabled':''}>+</button></div></div>`}).join('');
+ const tabs=RESTS.map(x=>{const q=lines(mine).filter(l=>l.it.r===x.id).reduce((s,l)=>s+l.q,0);return `<button class="tab ${x.id===tab?'on':''}" data-a="tab" data-id="${x.id}">${x.e} ${x.n}${q?' ('+q+')':''}</button>`}).join('');
+ const members=names.map(n=>{const m=room.members[n];return `<li class="mem"><span class="av">${esc(n[0].toUpperCase())}</span><span class="grow"><b>${esc(n)}</b>${n===me.name?' (you)':''}${n===room.creator?' (host)':''}<small class="mute">${R(food(m))} in cart</small></span><span class="chip ${m.ok?'ok':''}">${m.ok?'Ready':'Choosing'}</span>${isC&&n!==room.creator?`<button class="x" data-a="kick" data-n="${esc(n)}" aria-label="Remove ${esc(n)}">✕</button>`:''}</li>`}).join('');
+ const ml=lines(mine),mr=c.rows.find(r=>r.name===me.name);
+ const cart=ml.length?grp(mine)+`<div class="row tot"><span>Your food</span><span>${R(food(mine))}</span></div>`:'<p class="mute">Your cart is empty. Pick something from the menu.</p>';
+ const prev=!mr?'':c.rows.length>1?`<div class="stamp">You save ${R(mr.saved)} so far</div><p class="mute">Alone you’d pay ${R(mr.alone)}. In this pool of ${c.rows.length} you pay ${R(mr.pay)}.</p>`:'<p class="mute">Savings start when a second person adds items.</p>';
+ const waiting=names.filter(n=>!room.members[n].ok),can=names.length>1&&!waiting.length;
+ const hint=names.length<2?'Invite at least one friend to pool.':waiting.length?'Waiting for '+waiting.map(esc).join(', ')+'.':'Everyone is ready.';
+ const po=(v,t,s)=>`<button class="opt ${room.pickup===v?'on':''}" data-a="pickup" data-v="${v}" ${isC?'':'disabled'}><b>${t}</b><small class="mute">${s}</small></button>`;
+ return `<div class="wrap"><div class="top"><span class="brand">🛵 MessGap Pool</span><span><span class="code">${room.code}</span> <button class="btn alt" data-a="copy">Copy code</button> <button class="btn alt" data-a="leave">Leave</button></span></div>
+<div class="grid"><div class="stack"><div class="card"><h2>Restaurants</h2><p class="mute" style="margin-top:0">Order from any restaurant. Each extra restaurant in the pool adds ${R(FEES.rest)} to the shared delivery.</p><div class="tabs">${tabs}</div><div class="menu">${menu}</div></div></div>
+<div class="stack"><div class="card"><h2>Your cart</h2>${cart}${prev}${mine.ok?'<button class="btn alt full" data-a="edit">Edit cart</button>':`<button class="btn full" data-a="confirm" ${ml.length?'':'disabled'}>Confirm my cart</button>`}</div>
+<div class="card"><h2>Room members</h2><ul>${members}</ul></div>
+<div class="card"><h2>Pickup</h2>${po('gate','Hostel gate pickup','One drop for everyone, so one shared delivery fee.')}${po('room','Doorstep delivery',`Delivered to rooms. Adds ${R(FEES.drop)} per extra drop.`)}${isC?'':'<small class="mute">Only the host can change this.</small>'}</div>
+<div class="card"><h2>Group bill so far</h2><div class="row"><span>Food</span><span>${R(c.foodT)}</span></div><div class="row"><span>Delivery (shared, ${c.nR} restaurant${c.nR>1?'s':''})</span><span>${R(c.delivery)}</span></div><div class="row"><span>Platform fee (shared)</span><span>${R(c.platform)}</span></div><div class="row tot"><span>Group total</span><span>${R(c.pay)}</span></div>
+${isC?`<button class="btn full" data-a="place" ${can?'':'disabled'}>Place group order</button><p class="mute" style="margin:6px 0">${hint}</p><button class="btn alt full" data-a="demo">Add demo friends</button>`:`<p class="mute">The host places the order once everyone is ready.</p>`}</div></div></div>${foot}</div>`;
+}
+function billsView(room,c){
+ const gate=room.pickup==='gate';
+ const cards=c.rows.map(r=>{const you=r.name===me.name,m=room.members[r.name];
+  return `<article class="card bill ${you?'me':''}"><div class="top"><h3>${esc(r.name)}${you?' (you)':''}</h3><b>${R(r.pay)}</b></div>
+${grp(m)}
+<div class="row tot"><span>Food</span><span>${R(r.food)}</span></div><div class="row"><span>Delivery share</span><span>${R(r.del)}</span></div><div class="row"><span>Platform fee share</span><span>${R(r.plat)}</span></div>
+<div class="row tot"><span>Final payable</span><span>${R(r.pay)}</span></div>
+<p class="mute" style="margin:8px 0 0">Ordering alone: ${R(r.alone)} (food + ${R(r.alone-r.food-FEES.plat)} delivery + ${R(FEES.plat)} platform fee)</p>
+<div class="stamp">${you?'You saved':esc(r.name)+' saved'} ${R(r.saved)} (${r.pct}%)</div></article>`}).join('');
+ return `<div class="wrap"><div class="top"><span class="brand">🛵 MessGap Pool</span><button class="btn alt" data-a="leave">Start a new room</button></div>
+<h1 style="font-size:clamp(30px,6vw,44px)">Group order placed</h1>
+<p class="mute">${gate?'Pick up at the hostel gate in about 35 minutes.':'Delivery to each room in about 40 minutes.'} Room ${room.code}. Time is a prototype estimate.</p>
+<div class="card"><h2>Whole group</h2><div class="row"><span>Group pays</span><b>${R(c.pay)}</b></div><div class="row"><span>Would have paid ordering separately</span><b>${R(c.alone)}</b></div><div class="row"><span>Delivery trips</span><b>1 instead of ${c.rows.length}</b></div>
+<div class="stamp">Group saved ${R(c.saved)} in total</div></div>
+<div class="bills">${cards}</div>${foot}</div>`;
+}
+function render(){
+ const app=$('#app');
+ if(!me||!room){app.innerHTML=me?'<div class="wrap"><p class="mute">Loading room…</p></div>':home();return}
+ const c=calc(room);
+ app.innerHTML=room.status==='placed'?billsView(room,c):roomView(room,c);
+}
+setInterval(pull,1500);
+render();if(me)pull();
+</script></body></html>
